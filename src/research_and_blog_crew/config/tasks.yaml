@@ -1,0 +1,21 @@
+report_task:
+  description: >
+   Create a detailed report on {topic}
+   The report should be well crafted and informative.
+   The report should be around 2000 words.
+   
+  expected_output: >
+   The report should be well crafted and informative.
+   The report should be around 2000 words.
+
+  agent: report_generator
+
+evaluation_task:
+  description: >
+    Review and improve the generated report for clarity, structure, and accuracy.
+
+  expected_output: >
+    A refined and improved version of the report.
+
+  agent: content_evaluator
+
