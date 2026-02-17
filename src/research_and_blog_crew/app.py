@@ -98,3 +98,5 @@ if st.session_state.generated_text:
         file_name="generated_report.txt",
         mime="text/plain"
     )
+
+

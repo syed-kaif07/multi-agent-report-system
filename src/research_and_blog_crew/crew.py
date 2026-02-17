@@ -1,35 +1,30 @@
+import os
+from dotenv import load_dotenv
+
 from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 
-# If you want to run a snippet of code before or after the crew starts,
-# you can use the @before_kickoff and @after_kickoff decorators
-# https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
+load_dotenv()
 
-# define the class for our crew
-# Create an LLM with streaming enabled
-
+# Create LLM instance (HuggingFace via LiteLLM)
 llm = LLM(
-    model="ollama/gemma3:1b",
-    base_url="http://localhost:11434",
-    #api_key="ollama",
-    stream=True  # Enable streaming
+    model="huggingface/mistralai/Mistral-7B-Instruct-v0.2",
+    api_key=os.getenv("HF_API_KEY"),
+    temperature=0.7
 )
 
 @CrewBase
 class ResearchAndBlogCrew():
 
-    agents: list[BaseAgent] #defining the variables and store in "Lists"
-    task: list[Task]
+    agents: list[BaseAgent]
+    tasks: list[Task]
 
-    #define the paths of config files
+    # YAML config paths
+    agents_config = "config/agents.yaml"
+    tasks_config = "config/tasks.yaml"
 
-    agents_config = "config/agents.yaml" #importing the agents and tasks yaml file
-    task_config = "config/tasks.yaml" 
-
-#defining the variables and importing the yaml files are fixed in building any agents  
-
-    # -------------Agents-----------------
+    # -------- Agents --------
 
     @agent
     def report_generator(self) -> Agent:
@@ -37,28 +32,29 @@ class ResearchAndBlogCrew():
             config=self.agents_config["report_generator"],
             llm=llm
         )
-    
+
     @agent
     def content_evaluator(self) -> Agent:
         return Agent(
-            config = self.agents_config["content_evaluator"],
+            config=self.agents_config["content_evaluator"],
             llm=llm
         )
-    
-    # ---------------Tasks-------------- #order should be maintained from the tasks.yaml file
+
+    # -------- Tasks --------
+
     @task
     def report_task(self) -> Task:
         return Task(
             config=self.tasks_config["report_task"]
         )
-    
+
     @task
     def evaluation_task(self) -> Task:
         return Task(
-            config= self.tasks_config["evaluation_task"],
+            config=self.tasks_config["evaluation_task"]
         )
-    
-    #-----------------Crew------------------
+
+    # -------- Crew --------
 
     @crew
     def crew(self) -> Crew:
@@ -66,6 +62,5 @@ class ResearchAndBlogCrew():
             agents=self.agents,
             tasks=self.tasks,
             process=Process.sequential,
-            verbose=True #to get output in the terminal
+            verbose=True
         )
-
